@@ -10,12 +10,38 @@ const livrosService = require("../../services/livros.service");
 // saber de qual empresa é a requisição (vem do token).
 router.use(verifyToken, requireEmpresa);
 
-// GET /livros?categoriaId=1&autor=machado
+// GET /livros?categoriaId=1&autor=machado&q=dom
 router.get("/", async (req, res, next) => {
   try {
-    const { categoriaId, autor } = req.query;
-    const livros = await livrosService.listar(req.usuario.empresaId, { categoriaId, autor });
+    const { categoriaId, autor, q } = req.query;
+    const livros = await livrosService.listar(req.usuario.empresaId, { categoriaId, autor, q });
     res.status(200).json(livros);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Boa prática: rotas com caminho FIXO ficam ANTES de "/:id". Uma rota como
+// GET /livros/destaques, se viesse depois, seria capturada por "/:id"
+// (o Express trataria "destaques" como id).
+
+// GET /livros/externo/:isbn - consulta a API externa (Open Library / Google Books)
+// e devolve os dados SEM gravar. Útil para pré-visualizar antes de importar.
+router.get("/externo/:isbn", async (req, res, next) => {
+  try {
+    const livro = await livrosService.consultarExterno(req.params.isbn);
+    res.status(200).json(livro);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /livros/importar  (só admin) - body: { isbn, estoque?, categoriaIds? }
+// Busca o livro na API externa e cadastra no acervo da empresa.
+router.post("/importar", requireRole("admin"), async (req, res, next) => {
+  try {
+    const livro = await livrosService.importarPorIsbn(req.usuario.empresaId, req.body || {});
+    res.status(201).json(livro);
   } catch (err) {
     next(err);
   }

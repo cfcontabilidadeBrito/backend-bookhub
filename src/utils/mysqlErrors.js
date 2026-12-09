@@ -18,6 +18,10 @@ function traduzirErroMysql(err, mensagens = {}) {
     case "ER_DUP_ENTRY":
       return new HttpError(409, mensagens.duplicado || "Registro duplicado");
 
+    // 1406: texto maior que o tamanho da coluna (ex.: título com mais de 200 caracteres).
+    case "ER_DATA_TOO_LONG":
+      return new HttpError(400, mensagens.muitoLongo || "Algum campo excede o tamanho máximo permitido");
+
     // 3819: violação de CHECK (ex.: título vazio, estoque negativo).
     case "ER_CHECK_CONSTRAINT_VIOLATED":
       return new HttpError(400, mensagens.check || "Dados inválidos");

@@ -11,7 +11,7 @@ const STATUS_VALIDOS = ["ativo", "devolvido", "atrasado"];
 
 const SELECT_EMPRESTIMOS = `
   SELECT e.id, e.usuario_id AS usuarioId, u.nome AS usuario,
-         e.obra_id AS obraId, o.titulo AS livro,
+         e.obra_id AS obraId, o.titulo AS livro, o.capa_url AS capaUrl,
          e.status, e.emprestado_em AS emprestadoEm, e.devolvido_em AS devolvidoEm
   FROM emprestimos e
   JOIN usuarios u ON u.id = e.usuario_id
