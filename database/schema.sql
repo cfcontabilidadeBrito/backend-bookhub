@@ -15,6 +15,7 @@
 DROP TABLE IF EXISTS progresso;
 DROP TABLE IF EXISTS avaliacoes;
 DROP TABLE IF EXISTS emprestimos;
+DROP TABLE IF EXISTS obra_categorias;
 DROP TABLE IF EXISTS obras;
 DROP TABLE IF EXISTS sessoes;
 DROP TABLE IF EXISTS categorias;
@@ -103,8 +104,14 @@ CREATE TABLE obras (
   empresa_id   INT NOT NULL,
   titulo       VARCHAR(200) NOT NULL,
   autor        VARCHAR(150) NULL,
-  id_externo   VARCHAR(50) NULL,             -- ex.: id de uma API externa (opcional)
-  categoria_id INT NULL,
+  id_externo   VARCHAR(50) NULL,             -- ex.: id de uma API externa (Open Library: OL1003040W)
+  isbn         VARCHAR(20) NULL,
+  capa_url     VARCHAR(500) NULL,            -- URL da imagem da capa
+  sinopse      TEXT NULL,
+  ano_publicacao SMALLINT NULL,
+  editora      VARCHAR(150) NULL,
+  paginas      INT NULL,
+  categoria_id INT NULL,                     -- categoria PRINCIPAL (as demais ficam em obra_categorias)
   estoque      INT NOT NULL DEFAULT 0,
   CONSTRAINT uq_obras_empresa_id_externo UNIQUE (empresa_id, id_externo),
   CONSTRAINT ck_obras_titulo CHECK (CHAR_LENGTH(TRIM(titulo)) > 0),
@@ -115,6 +122,22 @@ CREATE TABLE obras (
   CONSTRAINT fk_obras_categoria
     FOREIGN KEY (categoria_id) REFERENCES categorias (id)
     ON DELETE SET NULL             -- apagou a categoria, a obra fica "sem categoria"
+) ENGINE=InnoDB;
+
+-- 6.1 obra_categorias (N:N) ---------------------------------------------
+-- Uma obra pode estar em VÁRIAS categorias (ex.: Dom Casmurro é Romance,
+-- Literatura Brasileira e Clássico). A chave primária composta impede
+-- repetir o mesmo par obra/categoria.
+CREATE TABLE obra_categorias (
+  obra_id      INT NOT NULL,
+  categoria_id INT NOT NULL,
+  PRIMARY KEY (obra_id, categoria_id),
+  CONSTRAINT fk_obra_categorias_obra
+    FOREIGN KEY (obra_id) REFERENCES obras (id)
+    ON DELETE CASCADE,             -- apagou a obra, some o vínculo
+  CONSTRAINT fk_obra_categorias_categoria
+    FOREIGN KEY (categoria_id) REFERENCES categorias (id)
+    ON DELETE CASCADE              -- apagou a categoria, some o vínculo
 ) ENGINE=InnoDB;
 
 -- 7. emprestimos (por empresa) ------------------------------------------
