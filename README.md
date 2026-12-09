@@ -123,8 +123,11 @@ Se faltar alguma variável no `.env`, ou o MySQL não responder, o servidor most
 
 | Empresa | Livros | Categorias |
 |---|---|---|
-| 1. Biblioteca Central | 4 (um sem categoria, um com estoque 0) | Romance, Ficção Científica, Tecnologia |
-| 2. Biblioteca Escolar | 1 | Infantil |
+| 1. Biblioteca Central | 61 obras nacionais e internacionais (Dom Casmurro, Grande Sertão, 1984, Duna, Harry Potter...), com capa, sinopse, ISBN e várias categorias cada; algumas com estoque 0 | 16: Romance, Ficção Científica, Fantasia, Tecnologia, Literatura Brasileira, Literatura Estrangeira, Clássico, Distopia, Suspense e Mistério, Terror, Infantojuvenil, Não Ficção, Poesia, Aventura, História, Negócios e Desenvolvimento Pessoal |
+| 2. Biblioteca Escolar | 6 infantis (Menino Maluquinho, Menina Bonita do Laço de Fita...) | Infantil, Literatura Brasileira, Aventura |
+
+O seed também cria 14 empréstimos de exemplo (ativos, devolvidos e atrasados), com datas relativas a "agora".
+As capas vêm da [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers) e `idExterno` é o id da obra na Open Library (ex.: `OL1003040W`).
 
 | E-mail | Senha | Empresas (papel) | No login |
 |---|---|---|---|
@@ -202,13 +205,44 @@ Empresas não são apagadas, só inativadas, para preservar o histórico.
 
 | Método | Caminho | Acesso | Sucesso | Erros |
 |---|---|---|---|---|
-| GET | `/livros` | empresa | 200 lista (filtros `?categoriaId=` e `?autor=`) | 400, 401, 403 |
+| GET | `/livros` | empresa | 200 lista (filtros `?categoriaId=`, `?autor=` e `?q=` título/autor/ISBN) | 400, 401, 403 |
 | GET | `/livros/:id` | empresa | 200 | 401, 403, 404 |
+| GET | `/livros/externo/:isbn` | empresa | 200 dados da API externa (não grava) | 400, 401, 403, 404, 502 |
 | POST | `/livros` | empresa + admin | 201 livro criado | 400, 401, 403 |
+| POST | `/livros/importar` | empresa + admin | 201 livro importado da API externa | 400, 401, 403, 404, 409 (já está no acervo), 502 |
 | PATCH | `/livros/:id` | empresa + admin | 200 livro atualizado | 400, 401, 403, 404 |
 | DELETE | `/livros/:id` | empresa + admin | 204 | 401, 403, 404, 409 (tem empréstimos) |
 
-Body de criação: `{ "titulo": "...", "autor": "...", "categoriaId": 1, "estoque": 2, "idExterno": "..." }`. Só `titulo` é obrigatório, e a categoria precisa ser da mesma empresa.
+Formato de um livro:
+
+```json
+{
+  "id": 1,
+  "titulo": "Dom Casmurro",
+  "autor": "Machado de Assis",
+  "idExterno": "OL1003040W",
+  "isbn": "9788525406798",
+  "capaUrl": "https://covers.openlibrary.org/b/id/647501-L.jpg",
+  "sinopse": "Bento Santiago, o Bentinho, revisita a juventude...",
+  "anoPublicacao": 1899,
+  "editora": "Penguin-Companhia",
+  "paginas": 269,
+  "categoriaId": 1,
+  "categoria": "Romance",
+  "estoque": 3,
+  "categorias": [
+    { "id": 1, "nome": "Romance" },
+    { "id": 7, "nome": "Clássico" },
+    { "id": 5, "nome": "Literatura Brasileira" }
+  ]
+}
+```
+
+`categoriaId`/`categoria` são a categoria **principal**; `categorias` traz todas (relação N:N na tabela `obra_categorias`, principal primeiro).
+
+Body de criação: `{ "titulo": "...", "autor": "...", "categoriaIds": [1, 5], "estoque": 2, "isbn": "...", "capaUrl": "https://...", "sinopse": "...", "anoPublicacao": 1899, "editora": "...", "paginas": 200, "idExterno": "..." }`. Só `titulo` é obrigatório. Se `categoriaId` não vier, a primeira de `categoriaIds` vira a principal. As categorias precisam ser da mesma empresa. No PATCH, enviar `categoriaIds` substitui a lista inteira.
+
+Importar da API externa: `POST /livros/importar` com `{ "isbn": "9780060935467", "estoque": 2, "categoriaIds": [6, 7] }`. A API consulta a **Open Library** (sem chave) e, se não achar, a **Google Books** (use `GOOGLE_BOOKS_API_KEY` no `.env`; sem chave a cota gratuita costuma acabar). ISBNs bons para testar: `9780060935467` (To Kill a Mockingbird), `9780316769488` (The Catcher in the Rye), `9780525559474` (The Midnight Library). `9780441172719` (Dune) responde 409, porque a obra já está no acervo.
 
 ### Categorias
 

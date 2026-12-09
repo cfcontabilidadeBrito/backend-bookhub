@@ -80,7 +80,8 @@ POST /auth/login
 ```text
 empresas 1───N usuario_empresa N───1 usuarios
    │                                     │
-   ├──N categorias                       ├──N emprestimos
+   ├──N categorias N───N obras           ├──N emprestimos
+   │      (via obra_categorias)          │
    ├──N obras (livros) ──N emprestimos   ├──N avaliacoes   (extensão)
    └──N emprestimos                      └──N progresso    (extensão)
 ```
@@ -90,6 +91,8 @@ Pontos de atenção em `database/schema.sql`:
 - `FOREIGN KEY` declarada com `CONSTRAINT ... FOREIGN KEY`. Escrever `REFERENCES` direto na coluna **não cria a FK** no MySQL.
 - `ON DELETE RESTRICT` em `emprestimos`: não dá para apagar usuário, obra ou empresa que tenha histórico.
 - `ON DELETE SET NULL` em `obras.categoria_id`: apagar a categoria deixa a obra "sem categoria".
+- `obra_categorias` (N:N): uma obra pode ter várias categorias. `obras.categoria_id` continua sendo a categoria **principal**. Os vínculos usam `ON DELETE CASCADE`.
+- `obras` guarda também `isbn`, `capa_url`, `sinopse`, `ano_publicacao`, `editora` e `paginas`, que podem vir de uma API externa (`POST /livros/importar`, ver `services/livrosExternos.service.js`).
 - Unicidade por empresa: `UNIQUE (empresa_id, nome)` em categorias. Duas empresas podem ter "Romance".
 - As tabelas `sessoes`, `avaliacoes` e `progresso` existem no schema mas **ainda não têm rotas**. São a base dos exercícios.
 
@@ -111,10 +114,10 @@ Já está:
 - Hash de senha com bcrypt.
 - Isolamento por empresa em todas as queries.
 - `.env` fora do Git.
+- CORS liberado só para as origens de `CORS_ORIGINS`.
 
 Fica como estudo (bom tema de aula):
 
-- CORS liberado só para as origens de `CORS_ORIGINS`.
 - Limitar tentativas de login (rate limit).
 - Validar o corpo com uma biblioteca de schema.
 - Revogar tokens (a tabela `sessoes` está pronta para isso).

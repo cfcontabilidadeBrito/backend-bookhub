@@ -688,6 +688,60 @@
           }
         },
         {
+          "name": "Buscar livros (título, autor ou ISBN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros?q=harry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "harry"
+                }
+              ]
+            },
+            "description": "Busca livre com ?q=."
+          }
+        },
+        {
+          "name": "Consultar livro na API externa (ISBN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros/externo/9780060935467",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros",
+                "externo",
+                "9780060935467"
+              ]
+            },
+            "description": "Consulta Open Library / Google Books e devolve os dados SEM gravar."
+          }
+        },
+        {
           "name": "Criar livro",
           "request": {
             "method": "POST",
@@ -715,7 +769,45 @@
             "description": "Só admin.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titulo\": \"O Hobbit\",\n  \"autor\": \"J. R. R. Tolkien\",\n  \"categoriaId\": 2,\n  \"estoque\": 2\n}",
+              "raw": "{\n  \"titulo\": \"O Nome do Vento\",\n  \"autor\": \"Patrick Rothfuss\",\n  \"categoriaIds\": [3, 6, 14],\n  \"estoque\": 2,\n  \"isbn\": \"9788599296493\",\n  \"anoPublicacao\": 2007,\n  \"editora\": \"Arqueiro\",\n  \"sinopse\": \"Kvothe, lendário arcanista, conta a própria história.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Importar livro da API externa (ISBN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros/importar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros",
+                "importar"
+              ]
+            },
+            "description": "Só admin. Busca o ISBN na Open Library (fallback Google Books) e cadastra com capa e sinopse. 409 se a obra já estiver no acervo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"9780060935467\",\n  \"estoque\": 2,\n  \"categoriaIds\": [6, 7]\n}",
               "options": {
                 "raw": {
                   "language": "json"
