@@ -16,7 +16,7 @@ const app = express();
 // a menos que a API responda com o header Access-Control-Allow-Origin.
 // Liberamos só as origens listadas em CORS_ORIGINS (separadas por vírgula).
 // Chamadas feitas servidor-a-servidor (Postman, Next no servidor) não passam por CORS.
-const origensPermitidas = (process.env.CORS_ORIGINS || "http://localhost:3001")
+const origensPermitidas = (process.env.CORS_ORIGINS)
   .split(",")
   .map((origem) => origem.trim());
 
