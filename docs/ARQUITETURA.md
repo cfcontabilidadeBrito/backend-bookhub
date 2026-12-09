@@ -114,8 +114,8 @@ Já está:
 
 Fica como estudo (bom tema de aula):
 
+- CORS liberado só para as origens de `CORS_ORIGINS`.
 - Limitar tentativas de login (rate limit).
 - Validar o corpo com uma biblioteca de schema.
 - Revogar tokens (a tabela `sessoes` está pronta para isso).
-- CORS configurado para o front-end.
 - HTTPS e senha forte no banco em produção.

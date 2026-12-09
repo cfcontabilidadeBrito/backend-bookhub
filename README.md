@@ -102,6 +102,7 @@ Abra o `.env` e preencha:
 | `DB_NAME` | `bookhub` |
 | `JWT_SECRET` | um texto longo e aleatório (gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) |
 | `JWT_EXPIRES_IN` | validade do token (ex.: `1d`, `8h`) |
+| `CORS_ORIGINS` | origens do front liberadas no CORS, separadas por vírgula (padrão `http://localhost:3001`) |
 
 O `.env` está no `.gitignore`: **nunca** envie credenciais reais para o Git.
 
